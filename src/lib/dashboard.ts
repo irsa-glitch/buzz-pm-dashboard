@@ -20,6 +20,7 @@ import {
   isHiddenFromTeam,
   isRetainerProject,
   isSmallTaskCard,
+  projectType,
 } from "./lists";
 import type {
   BoardSnapshot,
@@ -123,7 +124,6 @@ function projectRows(
     .filter(
       (card) =>
         card.listId === LISTS.projects &&
-        !card.dueComplete &&
         !SKIP_PROJECT_NAMES.has(card.name.trim().toLowerCase()),
     )
     .map((project) => {
@@ -154,6 +154,7 @@ function projectRows(
         id: project.id,
         name,
         kind: isRetainerProject(project.name, ownedLabels.map((item) => item.name)) ? "retainer" : "build",
+        type: projectType(project.name, ownedLabels.map((item) => item.name)),
         started: start ?? "",
         startedLabel: start ? formatDay(start) : "Not set",
         targetEnd: end,
