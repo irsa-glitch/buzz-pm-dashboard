@@ -143,6 +143,7 @@ export function sampleBoard(): BoardSnapshot {
       id: "p-social",
       name: "Studio Social",
       listId: LISTS.projects,
+      labelIds: ["l-studio"],
       memberIds: ["m-adeel"],
       start: "2026-09-01T03:00:00.000Z",
       due: "2027-01-31T13:00:00.000Z",

@@ -70,17 +70,45 @@ h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.03em; }
   border: 1px solid var(--line);
   padding: 14px 14px 12px;
   text-align: left;
+  cursor: pointer;
 }
 
+.tile:hover { border-color: var(--ink); background: #eef2f6; }
 .tile strong { display: block; font-size: 1.8rem; line-height: 1; }
 .tile span { color: var(--muted); }
 .tile.green strong { color: var(--green); }
 .tile.amber strong { color: var(--amber); }
 .tile.red strong { color: var(--red); }
-.tile.active { outline: 2px solid var(--ink); }
+.tile.active { outline: 2px solid var(--ink); background: #f4f7fb; }
 
-.filters { margin-top: 14px; }
+.filters {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 .filters select { min-width: 180px; }
+.filter-label { margin: 0; color: var(--muted); }
+
+.card-list {
+  margin-top: 16px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) minmax(110px, 0.8fr) 110px 100px;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  cursor: pointer;
+  align-items: baseline;
+}
+.card-row:first-child { border-top: 0; }
+.card-row:hover { background: #f7f9fb; }
+.card-row span { color: var(--muted); }
 
 .board {
   display: grid;
@@ -89,6 +117,7 @@ h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.03em; }
   margin-top: 16px;
   align-items: start;
 }
+.board.solo { grid-template-columns: 1fr; }
 
 .grid {
   display: grid;
@@ -289,4 +318,5 @@ h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.03em; }
   .task-group p { grid-template-columns: 1fr; gap: 2px; }
   .task-group span { text-align: left; }
   .meta { flex-wrap: wrap; }
+  .card-row { grid-template-columns: 1fr; gap: 2px; }
 }
