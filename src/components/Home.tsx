@@ -16,6 +16,10 @@ export function Home() {
   async function refresh() {
     const response = await fetch("/api/dashboard", { cache: "no-store" });
     const body = await response.json();
+    if (response.status === 401) {
+      window.location.reload();
+      return;
+    }
     if (!response.ok) throw new Error(body.error || "Could not load");
     setData(body as Dashboard);
   }
@@ -69,6 +73,15 @@ export function Home() {
           </nav>
           <button type="button" className="ghost" onClick={() => refresh().catch((err: Error) => setError(err.message))}>
             Refresh
+          </button>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              fetch("/api/lock", { method: "POST" }).finally(() => window.location.reload());
+            }}
+          >
+            Lock
           </button>
         </div>
       </header>

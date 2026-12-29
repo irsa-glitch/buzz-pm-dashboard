@@ -10,6 +10,8 @@ npm run dev
 
 Without `TRELLO_API_KEY` and `TRELLO_TOKEN`, the dashboard uses fictional sample data.
 
+The page stays locked until `BUZZ_DASHBOARD_PASSWORD` is set. The password is checked on the server.
+
 ## Live board
 
-Set `TRELLO_API_KEY` and `TRELLO_TOKEN` as app secrets. Never put those values in the repo or logs.
+Set `TRELLO_API_KEY`, `TRELLO_TOKEN`, and `BUZZ_DASHBOARD_PASSWORD` as app secrets. Never put those values in the repo or logs.
