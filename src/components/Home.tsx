@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Shell } from "@/components/Shell";
 import { readJson } from "@/lib/readJson";
 import type { Dashboard, Health, ProjectRow, ReviewRow, SlipRow } from "@/lib/types";
 
@@ -88,6 +90,7 @@ export function Home() {
   }
 
   return (
+    <Shell projects={data?.projects ?? []}>
     <main className="shell">
       <header className="topbar">
         <div>
@@ -166,30 +169,39 @@ export function Home() {
           {tab === "board" && (!cardFilter || projects.length > 0) && (
             <section className={`board${cardFilter ? " solo" : ""}`}>
               <div className="grid">
-                {projects.map((project) => (
-                  <button key={project.id} type="button" className={`card ${project.health}`} onClick={() => setOpenId(project.id)}>
-                    <span className="card-top">
-                      <strong>{project.name}</strong>
-                      <span className={`pill ${project.health}`}>{project.healthLabel}</span>
-                    </span>
-                    <span className="phase">{project.currentPhase}</span>
-                    <span className="progress" aria-hidden="true">
-                      <span style={{ width: `${progressPct(project)}%` }} />
-                    </span>
-                    <span className="meta">
-                      {project.tasksDone}/{project.tasksTotal} tasks
-                      <span>
-                        {project.daysPassed}
-                        {project.plannedDays != null ? ` of ${project.plannedDays}` : ""} days
-                      </span>
-                    </span>
-                    {project.health !== "on-track" && (
-                      <span className="hold">
-                        {project.holdOwner} · {project.holdReason}
-                      </span>
-                    )}
-                  </button>
-                ))}
+                {(["Website", "SEO", "Maintenance"] as const).map((type) => {
+                  const rows = projects.filter((project) => project.type === type);
+                  if (rows.length === 0) return null;
+                  return (
+                    <div key={type} className="type-group">
+                      <h2>{type}</h2>
+                      {rows.map((project) => (
+                        <Link key={project.id} href={`/projects/${project.id}`} className={`card ${project.health}`}>
+                          <span className="card-top">
+                            <strong>{project.name}</strong>
+                            <span className={`pill ${project.health}`}>{project.healthLabel}</span>
+                          </span>
+                          <span className="phase">{project.currentPhase}</span>
+                          <span className="progress" aria-hidden="true">
+                            <span style={{ width: `${progressPct(project)}%` }} />
+                          </span>
+                          <span className="meta">
+                            {project.tasksDone}/{project.tasksTotal} tasks
+                            <span>
+                              {project.daysPassed}
+                              {project.plannedDays != null ? ` of ${project.plannedDays}` : ""} days
+                            </span>
+                          </span>
+                          {project.health !== "on-track" && (
+                            <span className="hold">
+                              {project.holdOwner} · {project.holdReason}
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
 
               {!cardFilter && (
@@ -217,6 +229,7 @@ export function Home() {
 
       {open && <Drawer project={open} today={data?.today ?? ""} onClose={() => setOpenId(null)} />}
     </main>
+    </Shell>
   );
 }
 

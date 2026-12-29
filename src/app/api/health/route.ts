@@ -4,7 +4,7 @@ import { probeTrelloBoard, trelloPresence } from "@/lib/trello";
 export const dynamic = "force-dynamic";
 export const maxDuration = 15;
 
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 
 export async function GET() {
   try {

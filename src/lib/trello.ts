@@ -77,7 +77,10 @@ export async function fetchTrelloBoard(): Promise<BoardSnapshot> {
     labels: "all",
     label_fields: "name,color",
   });
-  const board = await trello<TrelloBoard>(`/boards/${BOARD_ID}?${params.toString()}`, 12_000);
+  const [board, comments] = await Promise.all([
+    trello<TrelloBoard>(`/boards/${BOARD_ID}?${params.toString()}`, 12_000),
+    fetchBoardComments(),
+  ]);
   const cards = (board.cards || []).filter((card) => !card.closed);
 
   return {
@@ -112,7 +115,7 @@ export async function fetchTrelloBoard(): Promise<BoardSnapshot> {
         createdAt: createdAtFromId(card.id),
         labelIds: card.idLabels || [],
         memberIds: card.idMembers || [],
-        comments: [],
+        comments: comments.get(card.id) ?? [],
         attachments: (card.attachments || []).map(
           (attachment): Attachment => ({
             id: attachment.id,
@@ -137,6 +140,55 @@ export async function fetchTrelloBoard(): Promise<BoardSnapshot> {
       }),
     ),
   };
+}
+
+async function fetchBoardComments(): Promise<Map<string, Card["comments"]>> {
+  const comments = new Map<string, Card["comments"]>();
+  try {
+    const actions = await trello<
+      Array<{
+        id: string;
+        date: string;
+        memberCreator?: { fullName?: string };
+        data?: { text?: string; card?: { id: string } };
+      }>
+    >(`/boards/${BOARD_ID}/actions?filter=commentCard&limit=1000`, 12_000);
+    for (const action of actions) {
+      const cardId = action.data?.card?.id;
+      if (!cardId || !action.data?.text) continue;
+      const list = comments.get(cardId) ?? [];
+      list.push({
+        id: action.id,
+        text: action.data.text,
+        date: action.date,
+        author: action.memberCreator?.fullName || "Unknown",
+      });
+      comments.set(cardId, list);
+    }
+  } catch {
+    return comments;
+  }
+  return comments;
+}
+
+export async function postCardComment(cardId: string, text: string): Promise<boolean> {
+  if (!trelloConfigured()) return false;
+  try {
+    const { key, token } = creds();
+    const url = new URL(`${API}/cards/${cardId}/actions/comments`);
+    url.searchParams.set("key", key);
+    url.searchParams.set("token", token);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { Accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 function createdAtFromId(id: string): string {

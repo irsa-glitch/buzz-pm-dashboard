@@ -55,3 +55,10 @@ export function isRetainerProject(name: string, labelNames: string[]): boolean {
   const haystack = `${name} ${labelNames.join(" ")}`.toLowerCase();
   return /\b(seo|maintenance|social)\b/.test(haystack);
 }
+
+export function projectType(name: string, labelNames: string[]): "Website" | "SEO" | "Maintenance" {
+  const haystack = `${name} ${labelNames.join(" ")}`.toLowerCase();
+  if (/\bseo\b/.test(haystack)) return "SEO";
+  if (/\bmaintenance\b/.test(haystack)) return "Maintenance";
+  return "Website";
+}

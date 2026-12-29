@@ -98,6 +98,7 @@ export type ProjectRow = {
   id: string;
   name: string;
   kind: "build" | "retainer";
+  type: "Website" | "SEO" | "Maintenance";
   started: string;
   startedLabel: string;
   targetEnd: string | null;
