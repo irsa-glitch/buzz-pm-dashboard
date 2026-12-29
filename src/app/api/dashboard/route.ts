@@ -4,7 +4,7 @@ import { fail, json } from "@/lib/http";
 import { loadBoard } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 20;
 
 export async function GET(request: Request) {
   try {
