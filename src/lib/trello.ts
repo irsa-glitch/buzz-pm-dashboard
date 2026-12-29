@@ -6,12 +6,12 @@ const API = "https://api.trello.com/1";
 type TrelloCreds = { key: string; token: string };
 
 export function trelloConfigured(): boolean {
-  return Boolean(process.env.TRELLO_API_KEY?.trim() && process.env.TRELLO_TOKEN?.trim());
+  return Boolean(process.env.BUZZ_TRELLO_KEY?.trim() && process.env.BUZZ_TRELLO_TOKEN?.trim());
 }
 
 function creds(): TrelloCreds {
-  const key = process.env.TRELLO_API_KEY?.trim() ?? "";
-  const token = process.env.TRELLO_TOKEN?.trim() ?? "";
+  const key = process.env.BUZZ_TRELLO_KEY?.trim() ?? "";
+  const token = process.env.BUZZ_TRELLO_TOKEN?.trim() ?? "";
   if (!key || !token) throw new Error("Trello credentials are not set");
   return { key, token };
 }
