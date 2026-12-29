@@ -23,12 +23,22 @@ async function trello<T>(path: string, init: RequestInit = {}): Promise<T> {
   url.searchParams.set("token", token);
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
-  const response = await fetch(url, { ...init, headers, cache: "no-store" });
+  const response = await fetch(url, {
+    ...init,
+    headers,
+    cache: "no-store",
+    signal: init.signal ?? AbortSignal.timeout(20_000),
+  });
   if (!response.ok) {
     throw new Error(`Trello request failed (${response.status})`);
   }
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const text = await response.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("Trello returned a non-JSON response");
+  }
 }
 
 export async function fetchTrelloBoard(): Promise<BoardSnapshot> {

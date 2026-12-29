@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { readJson } from "@/lib/readJson";
 import type { Dashboard, Health, ProjectRow, SlipRow } from "@/lib/types";
 
 type Tab = "board" | "timeline" | "team";
@@ -14,14 +15,14 @@ export function Home() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   async function refresh() {
-    const response = await fetch("/api/dashboard", { cache: "no-store" });
-    const body = await response.json();
+    const response = await fetch("/api/dashboard", { cache: "no-store", credentials: "same-origin" });
+    const body = await readJson(response);
     if (response.status === 401) {
       window.location.reload();
       return;
     }
-    if (!response.ok) throw new Error(body.error || "Could not load");
-    setData(body as Dashboard);
+    if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : "Could not load");
+    setData(body as unknown as Dashboard);
   }
 
   useEffect(() => {

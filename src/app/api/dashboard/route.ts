@@ -4,12 +4,13 @@ import { fail, json } from "@/lib/http";
 import { loadBoard } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  if (!requestUnlocked(request)) {
-    return fail("This dashboard is locked", 401);
-  }
   try {
+    if (!requestUnlocked(request)) {
+      return fail("This dashboard is locked", 401);
+    }
     const board = await loadBoard();
     return json(buildDashboard(board, { name: "Viewer", simulated: false }));
   } catch (error) {
